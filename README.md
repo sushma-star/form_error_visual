@@ -2,8 +2,8 @@
 
 Show every error in a Flutter form at a glance, and take the user straight to it.
 
-![A form with the error summary, status map and navigator](https://raw.githubusercontent.com/YOUR_GITHUB_NAME/form_error_visualizer/main/screenshots/errors.png)
-![A card payment form with a declined card](https://raw.githubusercontent.com/YOUR_GITHUB_NAME/form_error_visualizer/main/screenshots/payment.png)
+![A form with the error summary, status map and navigator](https://raw.githubusercontent.com/sushma-star/form_error_visual/main/screenshots/errors.png)
+![A card payment form with a declined card](https://raw.githubusercontent.com/sushma-star/form_error_visual/main/screenshots/payment.png)
 
 - **Summary:** a panel listing all errors. Tap one to go to its field.
 - **Status map:** one segment per field, grey, green or red.

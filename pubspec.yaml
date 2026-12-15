@@ -3,6 +3,7 @@ description: >-
   See every form error at a glance: tappable error summary, field status map,
   shake and highlight effects, auto-scroll to errors, and server-side errors.
 version: 0.1.0
+repository: https://github.com/sushma-star/form_error_visual
 topics:
   - form
   - validation
