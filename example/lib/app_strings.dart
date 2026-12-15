@@ -1,14 +1,33 @@
 abstract final class AppStrings {
-  static const title = 'Open an account';
+  static const required = 'This is required';
+
+  static const account = 'Account';
+  static const accountTitle = 'Open an account';
   static const name = 'Full name';
   static const email = 'Email';
   static const phone = 'Mobile number';
-  static const submit = 'Create account';
+  static const createAccount = 'Create account';
   static const created = 'Account created';
-  static const required = 'This is required';
   static const invalidEmail = 'Enter an email like name@example.com';
   static const invalidPhone = 'Enter a 10 digit number';
   static const emailTaken = 'This email already has an account';
   static const takenEmail = 'taken@example.com';
   static const emailHint = 'Try $takenEmail to see a server error';
+
+  static const payment = 'Payment';
+  static const paymentTitle = 'Pay by card';
+  static const cardNumber = 'Card number';
+  static const cardHolder = 'Name on card';
+  static const expiry = 'Expiry';
+  static const expiryFormat = 'MM/YY';
+  static const cvv = 'CVV';
+  static const pay = 'Pay now';
+  static const paid = 'Payment successful';
+  static const invalidCardNumber = 'Check the card number';
+  static const invalidExpiry = 'Use $expiryFormat';
+  static const expired = 'Card has expired';
+  static const invalidCvv = 'Enter 3 or 4 digits';
+  static const declined = 'Your bank declined this card';
+  static const declinedCard = '4000 0000 0000 0002';
+  static const cardHint = 'Try $declinedCard to see a declined card';
 }

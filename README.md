@@ -3,6 +3,7 @@
 Show every error in a Flutter form at a glance, and take the user straight to it.
 
 ![A form with the error summary, status map and navigator](https://raw.githubusercontent.com/YOUR_GITHUB_NAME/form_error_visualizer/main/screenshots/errors.png)
+![A card payment form with a declined card](https://raw.githubusercontent.com/YOUR_GITHUB_NAME/form_error_visualizer/main/screenshots/payment.png)
 
 - **Summary:** a panel listing all errors. Tap one to go to its field.
 - **Status map:** one segment per field, grey, green or red.
@@ -137,4 +138,4 @@ FormErrorSummary(titleBuilder: (count) => '$count తప్పులు ఉన�
 - Inputs without a `FormErrorField` are validated, but are not listed.
 - If you call `Form.of(context).validate()` yourself, call `controller.refresh()` afterwards.
 
-See [example](example/lib/main.dart) for a complete form.
+See the [example](example/lib) for a card payment form and a sign-up form.
