@@ -14,6 +14,7 @@ enum FormFieldStatus {
   invalid,
 }
 
+/// A single error in the form.
 @immutable
 class FormError {
   const FormError({
@@ -46,6 +47,7 @@ class FormError {
   String toString() => 'FormError($id: $message, ${source.name})';
 }
 
+/// The current status of one field.
 @immutable
 class FormFieldInfo {
   const FormFieldInfo({
@@ -72,4 +74,37 @@ class FormFieldInfo {
 
   @override
   String toString() => 'FormFieldInfo($id, ${status.name})';
+}
+
+/// The current status of one step.
+@immutable
+class FormStepInfo {
+  const FormStepInfo({
+    required this.index,
+    required this.label,
+    required this.status,
+    required this.errorCount,
+  });
+
+  final int index;
+
+  final String label;
+
+  final FormFieldStatus status;
+
+  final int errorCount;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FormStepInfo &&
+      other.index == index &&
+      other.label == label &&
+      other.status == status &&
+      other.errorCount == errorCount;
+
+  @override
+  int get hashCode => Object.hash(index, label, status, errorCount);
+
+  @override
+  String toString() => 'FormStepInfo($label, ${status.name}, $errorCount)';
 }

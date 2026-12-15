@@ -5,6 +5,7 @@ import 'account_form_page.dart';
 import 'app_colors.dart';
 import 'app_strings.dart';
 import 'card_payment_page.dart';
+import 'checkout_page.dart';
 
 void main() => runApp(
       MaterialApp(
@@ -33,12 +34,20 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [CardPaymentPage(), AccountFormPage()],
+        children: const [
+          CheckoutPage(),
+          CardPaymentPage(),
+          AccountFormPage(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.local_shipping_outlined),
+            label: AppStrings.checkout,
+          ),
           NavigationDestination(
             icon: Icon(Icons.credit_card),
             label: AppStrings.payment,

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'common.dart';
 import 'form_error_field.dart';
 
+/// A bar with buttons for the previous and next error.
 class FormErrorNavigator extends StatelessWidget {
   const FormErrorNavigator({
     super.key,

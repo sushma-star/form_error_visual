@@ -4,6 +4,7 @@ import 'common.dart';
 import 'form_error.dart';
 import 'form_error_field.dart';
 
+/// A panel that lists every error. Tap one to go to its field.
 class FormErrorSummary extends StatelessWidget {
   const FormErrorSummary({
     super.key,

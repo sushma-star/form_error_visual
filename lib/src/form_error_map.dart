@@ -4,6 +4,7 @@ import 'common.dart';
 import 'form_error.dart';
 import 'form_error_field.dart';
 
+/// A strip with one colored segment per field.
 class FormErrorMap extends StatelessWidget {
   const FormErrorMap({
     super.key,

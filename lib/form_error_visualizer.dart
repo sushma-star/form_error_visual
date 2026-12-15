@@ -3,6 +3,8 @@ export 'src/form_error_controller.dart' show FormErrorController;
 export 'src/form_error_field.dart' show FormErrorField, FormErrorFieldBuilder;
 export 'src/form_error_map.dart';
 export 'src/form_error_navigator.dart';
+export 'src/form_error_step_bar.dart';
+export 'src/form_error_steps.dart' show FormErrorStep, FormErrorSteps;
 export 'src/form_error_style.dart';
 export 'src/form_error_summary.dart';
 export 'src/form_error_visualizer.dart';

@@ -2,12 +2,10 @@
 
 Show every error in a Flutter form at a glance, and take the user straight to it.
 
-![A form with the error summary, status map and navigator](https://raw.githubusercontent.com/sushma-star/form_error_visual/main/screenshots/errors.png)
-![A card payment form with a declined card](https://raw.githubusercontent.com/sushma-star/form_error_visual/main/screenshots/payment.png)
-
 - **Summary:** a panel listing all errors. Tap one to go to its field.
 - **Status map:** one segment per field, grey, green or red.
 - **Navigator:** previous and next buttons for long forms.
+- **Multi-step forms:** a step bar that marks the steps with errors.
 - **Effects:** invalid fields shake, and the field you jump to glows.
 - **Server errors:** show what your API rejected, on the right field. Each error disappears when the user edits that field.
 - Works with any `FormField`: text fields, dropdowns, checkboxes and your own.
@@ -54,7 +52,7 @@ class _SignUpState extends State<SignUp> {
           FilledButton(
             onPressed: () {
               if (_errors.validate()) {
-                // Send the form.
+                submitForm();
               }
             },
             child: const Text('Sign up'),
@@ -102,6 +100,44 @@ FormErrorField.builder(
 
 A key that matches no field is still listed in the summary, so no message is lost.
 
+## Multi-step forms
+
+Put each step in a `FormErrorStep`, and show a `FormErrorStepBar` above them:
+
+```dart
+FormErrorVisualizer(
+  controller: _errors,
+  child: Column(
+    children: [
+      const FormErrorStepBar(),
+      const FormErrorSummary(),
+      FormErrorSteps(
+        steps: [
+          FormErrorStep(label: 'Contact', child: contactFields()),
+          FormErrorStep(label: 'Address', child: addressFields()),
+          FormErrorStep(label: 'Payment', child: paymentFields()),
+        ],
+      ),
+      FilledButton(onPressed: _continue, child: const Text('Continue')),
+    ],
+  ),
+)
+
+void _continue() {
+  if (!_errors.isLastStep) {
+    _errors.nextStep();
+  } else if (_errors.validate()) {
+    submitForm();
+  }
+}
+```
+
+- `nextStep()` checks only the current step, and opens the next one if it is valid.
+- `validate()` checks all steps, and opens the first one with an error.
+- Tapping an error, or calling `goTo` or `setServerErrors`, opens the right step.
+- All steps keep their values. Users can tap the bar to return to steps they have reached.
+- To validate while the user is typing, set `autovalidateMode` on each input instead of on the form. On the form, Flutter can check later steps too early.
+
 ## Controller
 
 | Member | What it does |
@@ -112,24 +148,26 @@ A key that matches no field is still listed in the summary, so no message is los
 | `errors`, `fields` | The current errors, and the status of every field |
 | `errorFor(id)` | The message for one field |
 | `goTo(id)`, `next()`, `previous()` | Moves to a field or error |
+| `nextStep()`, `previousStep()`, `goToStep(index)` | Moves between steps |
+| `steps`, `currentStep`, `isLastStep` | The status of every step, and where the user is |
 | `reset()` | Restores initial values and removes all errors |
 
 The controller is a `ChangeNotifier`, so you can listen to it to build your own widgets.
 
-## Style and translation
+## Style and text
 
 ```dart
 FormErrorVisualizer(
   controller: _errors,
   style: const FormErrorStyle(
-    errorColor: Color(0xFFB00020), // or your theme's error color
+    errorColor: Color(0xFFB00020),
     borderRadius: 16,
-    shakeOffset: 0, // no shaking
+    shakeOffset: 0,
   ),
   child: ...,
 )
 
-FormErrorSummary(titleBuilder: (count) => '$count తప్పులు ఉన్నాయి')
+FormErrorSummary(titleBuilder: (count) => 'Please fix $count fields')
 ```
 
 ## Good to know
@@ -138,4 +176,4 @@ FormErrorSummary(titleBuilder: (count) => '$count తప్పులు ఉన�
 - Inputs without a `FormErrorField` are validated, but are not listed.
 - If you call `Form.of(context).validate()` yourself, call `controller.refresh()` afterwards.
 
-See the [example](example/lib) for a card payment form and a sign-up form.
+See the [example](example/lib) for a multi-step checkout, a card payment form and a sign-up form.

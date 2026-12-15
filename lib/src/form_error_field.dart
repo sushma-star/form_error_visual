@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'form_error_controller.dart';
+import 'form_error_steps.dart';
 import 'form_error_style.dart';
 
 typedef FormErrorFieldBuilder = Widget Function(
@@ -8,6 +9,7 @@ typedef FormErrorFieldBuilder = Widget Function(
   String? serverError,
 );
 
+/// Connects one input to the surrounding form.
 class FormErrorField extends StatefulWidget {
   const FormErrorField({
     super.key,
@@ -41,6 +43,24 @@ abstract interface class FormErrorRegistry {
   void unregister(FormErrorFieldState field);
 
   void scheduleSync();
+
+  void attachSteps(FormErrorStepsState steps);
+
+  void detachSteps(FormErrorStepsState steps);
+}
+
+class FormErrorStepScope extends InheritedWidget {
+  const FormErrorStepScope({
+    super.key,
+    required this.index,
+    required super.child,
+  });
+
+  final int index;
+
+  @override
+  bool updateShouldNotify(FormErrorStepScope oldWidget) =>
+      index != oldWidget.index;
 }
 
 class FormErrorScope extends InheritedNotifier<FormErrorController> {
@@ -87,6 +107,7 @@ class FormErrorFieldState extends State<FormErrorField>
   final _contentKey = GlobalKey();
 
   late FormErrorScope _scope;
+  int? _step;
   FormErrorRegistry? _registry;
   bool _checked = false;
   String? _serverError;
@@ -96,6 +117,8 @@ class FormErrorFieldState extends State<FormErrorField>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scope = FormErrorScope.of(context);
+    _step =
+        context.dependOnInheritedWidgetOfExactType<FormErrorStepScope>()?.index;
     if (_registry != _scope.registry) {
       _registry?.unregister(this);
       _registry = _scope.registry..register(this);
@@ -137,6 +160,8 @@ class FormErrorFieldState extends State<FormErrorField>
     _contentKey.currentContext?.visitChildElements(visit);
     return withError ?? first;
   }
+
+  int? get step => _step;
 
   String? get validatorMessage {
     final input = findInput();

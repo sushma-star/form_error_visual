@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'form_error.dart';
 import 'form_error_controller.dart';
 import 'form_error_field.dart';
+import 'form_error_steps.dart';
 import 'form_error_style.dart';
 
+/// A form that shows where its errors are. Use it in place of [Form].
 class FormErrorVisualizer extends StatefulWidget {
   const FormErrorVisualizer({
     super.key,
@@ -33,6 +35,7 @@ class _FormErrorVisualizerState extends State<FormErrorVisualizer>
     implements FormErrorHost, FormErrorRegistry {
   final _formKey = GlobalKey<FormState>();
   final _fields = <FormErrorFieldState>[];
+  FormErrorStepsState? _steps;
   bool _syncScheduled = false;
 
   @override
@@ -86,24 +89,105 @@ class _FormErrorVisualizerState extends State<FormErrorVisualizer>
   }
 
   @override
-  bool runValidators() {
-    for (final field in _fields) {
+  void attachSteps(FormErrorStepsState steps) {
+    assert(_steps == null, 'Use only one FormErrorSteps per form.');
+    _steps = steps;
+    scheduleSync();
+  }
+
+  @override
+  void detachSteps(FormErrorStepsState steps) {
+    if (_steps == steps) _steps = null;
+    scheduleSync();
+  }
+
+  @override
+  Set<String> idsInStep(int step) => {
+        for (final field in _fields)
+          if (field.step == step) field.widget.id,
+      };
+
+  @override
+  void showStep() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        final steps = _steps;
+        if (steps != null && steps.mounted) steps.scrollToTop();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  bool runValidators({int? step}) {
+    final fields = [
+      for (final field in _fields)
+        if (step == null || field.step == step) field,
+    ];
+    for (final field in fields) {
       field.markChecked();
     }
-    final stale = _fields.where((f) => f.hasStaleServerError).toList();
-    final invalid = _formKey.currentState!.validateGranularly();
+    final stale = fields.where((f) => f.hasStaleServerError).toList();
+    final invalid = _invalidInputs(step);
     if (stale.isEmpty) return invalid.isEmpty;
 
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted) return;
-        _formKey.currentState!.validate();
+        _invalidInputs(step);
         scheduleSync();
       })
       ..ensureVisualUpdate();
     final staleInputs = {for (final field in stale) field.findInput()};
     return invalid.every(staleInputs.contains) &&
         stale.every((f) => f.validatorMessage == null);
+  }
+
+  Set<FormFieldState<dynamic>> _invalidInputs(int? step) {
+    final steps = _steps;
+    if (step == null || steps == null) {
+      return _formKey.currentState!.validateGranularly();
+    }
+    return {
+      for (final input in steps.inputsOf(step))
+        if (!input.validate()) input,
+    };
+  }
+
+  List<FormStepInfo> _stepInfos(List<FormFieldInfo> fields) {
+    final labels = _steps?.labels ?? const <String>[];
+    return [
+      for (var i = 0; i < labels.length; i++)
+        _stepInfo(
+          i,
+          labels[i],
+          [
+            for (var j = 0; j < fields.length; j++)
+              if (_fields[j].step == i) fields[j].status,
+          ],
+        ),
+    ];
+  }
+
+  FormStepInfo _stepInfo(
+    int index,
+    String label,
+    List<FormFieldStatus> statuses,
+  ) {
+    final errorCount =
+        statuses.where((s) => s == FormFieldStatus.invalid).length;
+    final done = statuses.isEmpty
+        ? index < widget.controller.currentStep
+        : statuses.every((s) => s == FormFieldStatus.valid);
+    return FormStepInfo(
+      index: index,
+      label: label,
+      errorCount: errorCount,
+      status: errorCount > 0
+          ? FormFieldStatus.invalid
+          : done
+              ? FormFieldStatus.valid
+              : FormFieldStatus.untouched,
+    );
   }
 
   @override
@@ -168,7 +252,7 @@ class _FormErrorVisualizerState extends State<FormErrorVisualizer>
         ),
       );
     }
-    controller.update(errors, infos);
+    controller.update(errors, infos, _stepInfos(infos));
   }
 
   void _sortByPosition() {
@@ -176,6 +260,8 @@ class _FormErrorVisualizerState extends State<FormErrorVisualizer>
     if (offsets.values.contains(null)) return;
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     _fields.sort((a, b) {
+      final byStep = (a.step ?? -1).compareTo(b.step ?? -1);
+      if (byStep != 0) return byStep;
       final p = offsets[a]!;
       final q = offsets[b]!;
       final byRow = p.dy.compareTo(q.dy);
@@ -190,6 +276,12 @@ class _FormErrorVisualizerState extends State<FormErrorVisualizer>
   Future<bool> reveal(String id, {required bool focus}) async {
     for (final field in _fields) {
       if (field.widget.id == id) {
+        final step = field.step;
+        if (step != null && step != widget.controller.currentStep) {
+          widget.controller.goToStep(step);
+          await WidgetsBinding.instance.endOfFrame;
+          if (!field.mounted) return false;
+        }
         await field.reveal(focus: focus);
         return true;
       }

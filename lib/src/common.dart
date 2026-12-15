@@ -90,7 +90,7 @@ class Reveal extends StatelessWidget {
   }
 }
 
-enum Glyph { alert, back, forward }
+enum Glyph { alert, mark, check, back, forward }
 
 class GlyphIcon extends StatelessWidget {
   const GlyphIcon(this.glyph, {super.key, required this.color, this.size = 20});
@@ -130,6 +130,24 @@ class _GlyphPainter extends CustomPainter {
         ..drawCircle(Offset(10 * u, 10 * u), 8 * u, line)
         ..drawLine(Offset(10 * u, 6 * u), Offset(10 * u, 10.6 * u), line)
         ..drawCircle(Offset(10 * u, 13.8 * u), 1.1 * u, Paint()..color = color);
+      return;
+    }
+    if (glyph == Glyph.mark) {
+      line.strokeWidth = 2.4 * u;
+      canvas
+        ..drawLine(Offset(10 * u, 4 * u), Offset(10 * u, 11 * u), line)
+        ..drawCircle(Offset(10 * u, 15.5 * u), 1.5 * u, Paint()..color = color);
+      return;
+    }
+    if (glyph == Glyph.check) {
+      line.strokeWidth = 2.4 * u;
+      canvas.drawPath(
+        Path()
+          ..moveTo(4.5 * u, 10.5 * u)
+          ..lineTo(8.5 * u, 14.5 * u)
+          ..lineTo(15.5 * u, 6 * u),
+        line,
+      );
       return;
     }
     final right = (glyph == Glyph.forward) != rtl;
